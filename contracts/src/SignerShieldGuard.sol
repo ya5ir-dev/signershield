@@ -62,7 +62,7 @@ contract SignerShieldGuard is BaseGuard {
 
     // ---------------------------------------------------------------- schedule / veto
 
-    function txKey(address to, uint256 value, bytes calldata data, Enum.Operation operation, uint256 nonce)
+    function txKey(address to, uint256 value, bytes memory data, Enum.Operation operation, uint256 nonce)
         public
         view
         returns (bytes32)
@@ -107,7 +107,7 @@ contract SignerShieldGuard is BaseGuard {
     function checkTransaction(
         address to,
         uint256 value,
-        bytes calldata data,
+        bytes memory data, // memory, not calldata: 11 params otherwise hit "stack too deep"
         Enum.Operation operation,
         uint256,
         uint256,
@@ -119,7 +119,8 @@ contract SignerShieldGuard is BaseGuard {
     ) external view override {
         // Gas refunds can pay arbitrary ETH/tokens to refundReceiver: a quiet drain path we don't need.
         if (gasPrice != 0) revert RefundsNotAllowed();
-        if (!isHighRisk(to, value, data, operation)) return;
+        // External self-call turns `data` back into calldata so isHighRisk can slice it.
+        if (!this.isHighRisk(to, value, data, operation)) return;
 
         // Safe v1.4.1 increments its nonce *before* calling the guard, so the executing tx used nonce - 1.
         bytes32 key = txKey(to, value, data, operation, ISafe(safe).nonce() - 1);
