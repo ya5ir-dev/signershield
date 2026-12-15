@@ -1,0 +1,11 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc = "0.8.24"
+optimizer = true
+via_ir = true  # checkTransaction has 11 params: avoids "stack too deep"
+remappings = [
+  "forge-std/=lib/forge-std/src/",
+  "@safe/=lib/safe-smart-account/contracts/",
+]
