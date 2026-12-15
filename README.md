@@ -82,6 +82,27 @@ Service responses are treated as untrusted input and validated. A failed Telegra
 next poll. Already-alerted transactions are remembered in memory only, so a restart re-sends alerts for
 transactions that are still pending.
 
+## Dashboard
+
+Try it locally first, with a seeded scenario (a protected Safe, three scheduled high-risk txs, three
+watched protocol contracts):
+
+```powershell
+npm run seed -w demo      # starts Anvil, deploys everything, writes web/.env.local; leave it running
+npm run dev -w web        # in a second terminal: http://localhost:3000
+```
+
+Click **Use Anvil test owners** to act as the Safe's owners (local chain only), then veto or schedule.
+
+- **Safe**: owners, threshold, balance, nonce, and whether SignerShield is attached (with its delay).
+- **Queue**: pending txs from the Safe Transaction Service (with `SAFE_API_KEY`) merged with txs scheduled
+  on the guard, each with its risk, a live countdown or veto status, and Schedule / Veto buttons.
+- **Transaction page**: the independent decode, every batch item, reasons, and the safeTxHash to compare.
+- **Pause readiness**: for each contract in `WATCHED_CONTRACTS`, whether this Safe can actually pause it
+  (has `paused()`, owner not renounced, Safe is owner or holds `PAUSER_ROLE`).
+
+For Sepolia, follow [demo/RUNBOOK.md](demo/RUNBOOK.md).
+
 ## What counts as high risk (v1)
 
 | Rule | Why |
@@ -101,8 +122,8 @@ Everything else is low risk and passes instantly.
 ```
 contracts/  Foundry: SignerShieldGuard.sol + tests (real Safe v1.4.1)
 backend/    decoder, risk engine, watcher + Telegram alerts
-web/        Next.js dashboard (coming)
-demo/       live attack replay on Anvil (TypeScript + viem)
+web/        Next.js dashboard
+demo/       attack replay, dashboard seed, Sepolia runbook
 docs/       notes
 ```
 
