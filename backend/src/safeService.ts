@@ -21,8 +21,8 @@ export async function fetchPending(
   safe: Address,
   fromNonce: bigint,
   fetchFn: typeof fetch = fetch,
+  base: string | undefined = SERVICE_URLS[chainId], // override for a self-hosted service
 ): Promise<PendingTx[]> {
-  const base = SERVICE_URLS[chainId];
   if (!base) throw new Error(`no Safe Transaction Service URL for chain ${chainId}`);
   const url = `${base}/api/v2/safes/${getAddress(safe)}/multisig-transactions/?executed=false&nonce__gte=${fromNonce}&ordering=nonce&limit=50`;
   const res = await fetchFn(url, {

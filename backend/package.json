@@ -2,6 +2,7 @@
   "name": "@signershield/backend",
   "private": true,
   "type": "module",
+  "exports": { ".": "./src/index.ts" },
   "scripts": {
     "analyze": "tsx src/cli.ts",
     "watch": "tsx --env-file-if-exists=../.env src/watch.ts",

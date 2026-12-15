@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "replay": "tsx live-replay.ts",
-    "replay:fast": "tsx live-replay.ts --fast"
+    "replay:fast": "tsx live-replay.ts --fast",
+    "seed": "tsx seed-dashboard.ts"
   },
   "dependencies": {
     "tsx": "^4.23.16",
