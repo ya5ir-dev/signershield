@@ -6,6 +6,7 @@
   "scripts": {
     "analyze": "tsx src/cli.ts",
     "watch": "tsx --env-file-if-exists=../.env src/watch.ts",
+    "doctor": "tsx --env-file=../.env src/doctor.ts",
     "test": "vitest run"
   },
   "devDependencies": {

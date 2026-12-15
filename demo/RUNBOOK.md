@@ -14,6 +14,16 @@ showing the queue. **Test keys and test ETH only.** Never attach the guard to a 
 | Telegram bot token | chat with `@BotFather` → `/newbot` | `TELEGRAM_BOT_TOKEN` |
 | Telegram chat id | send your bot a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and read `chat.id` | `TELEGRAM_CHAT_ID` |
 
+Put everything in the root `.env` only, then check it:
+
+```powershell
+npm run doctor -w backend               # tests each value against the real service, never prints secrets
+npm run doctor -w backend -- --send-test   # also sends one test message to your Telegram chat
+```
+
+It copies `.env` to `contracts/.env` (where Foundry looks), and when `TELEGRAM_CHAT_ID` is empty it
+lists the chat ids that have messaged your bot.
+
 Fresh wallets matter: their private keys end up in `.env` files on disk. Never reuse a wallet that has
 ever held real funds.
 
@@ -26,7 +36,7 @@ ever held real funds.
 
 ## 3. Deploy and attach the guard
 
-Copy `.env.example` to `contracts/.env` and fill in `SEPOLIA_RPC_URL`, `DEPLOYER_PK`, `SAFE_ADDRESS`, then:
+In the root `.env` fill in `SEPOLIA_RPC_URL`, `DEPLOYER_PK`, `SAFE_ADDRESS`, then:
 
 - `GUARD_DELAY`: `86400` (24h) for real use, `300` to try things out quickly.
 - `TRUSTED_DELEGATES`: Safe's **MultiSendCallOnly v1.4.1** on Sepolia, so the Safe app's batches still
