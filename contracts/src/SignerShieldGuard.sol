@@ -134,7 +134,7 @@ contract SignerShieldGuard is BaseGuard {
 
     // ---------------------------------------------------------------- risk rules
 
-    function isHighRisk(address to, uint256 value, bytes calldata data, Enum.Operation operation)
+    function isHighRisk(address to, uint256, /* value: never high risk on its own in v1 */ bytes calldata data, Enum.Operation operation)
         public
         view
         returns (bool)
