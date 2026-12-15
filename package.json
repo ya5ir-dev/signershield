@@ -4,7 +4,7 @@
   "workspaces": ["backend", "web", "demo"],
   "scripts": {
     "setup": "npm install && cd contracts && forge install && forge build",
-    "test": "npm test -w backend && cd contracts && forge test",
+    "test": "cd contracts && forge build --quiet && forge test && cd .. && npm test -w backend",
     "dev:web": "npm run dev -w web"
   }
 }

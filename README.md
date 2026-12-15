@@ -47,6 +47,21 @@ forge script script/DeployGuard.s.sol --rpc-url $env:SEPOLIA_RPC_URL --broadcast
 - Refuses before spending gas if the Safe doesn't exist, already has a guard, the delay is outside
   1s–30 days, or a key isn't an owner.
 
+## Decode a transaction independently
+
+```powershell
+npm run analyze -w backend -- examples/bybit.json            # local ABIs only
+npm run analyze -w backend -- examples/bybit.json --online   # + public signature DBs for unknown selectors
+```
+
+Outputs JSON: the decoded function and arguments (from our own ABI registry, never from a wallet UI),
+every call inside a MultiSend batch, the risk level with plain-English reasons, and the **safeTxHash**
+computed locally with EIP-712 — compare it with the hash your hardware wallet shows before signing.
+
+The TypeScript rules (`backend/src/risk.ts`) mirror the guard. `backend/src/parity.test.ts` starts Anvil
+and checks that the real compiled guard gives the same HIGH/LOW verdict for every test case and every
+pair of cases inside a batch, and that our hash equals Safe's own `getTransactionHash`.
+
 ## What counts as high risk (v1)
 
 | Rule | Why |
@@ -65,7 +80,7 @@ Everything else is low risk and passes instantly.
 
 ```
 contracts/  Foundry: SignerShieldGuard.sol + tests (real Safe v1.4.1)
-backend/    decoder, risk engine, Telegram alerts (coming)
+backend/    decoder + risk engine (done), watcher + Telegram alerts (coming)
 web/        Next.js dashboard (coming)
 demo/       live attack replay on Anvil (TypeScript + viem)
 docs/       notes
