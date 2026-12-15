@@ -10,13 +10,16 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import {
   createPublicClient, createTestClient, createWalletClient, encodeFunctionData, getAddress, http, keccak256,
-  parseEther, toHex, zeroAddress, type Abi, type Address, type Hex,
+  pad, parseEther, toHex, zeroAddress, type Abi, type Address, type Hex,
 } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 import { foundry } from "viem/chains";
 import { cases, multiSendOf, type Addrs } from "./cases.fixture";
 import { assessCall } from "./risk";
 import { parseSafeTx, safeTxHash } from "./safeTx";
+import { viemChainReader } from "./watcher";
+
+const GUARD_SLOT = "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8";
 
 const OUT = join(import.meta.dirname, "..", "..", "contracts", "out");
 const ANVIL = join(homedir(), ".foundry", "bin", process.platform === "win32" ? "anvil.exe" : "anvil");
@@ -111,6 +114,27 @@ test.skipIf(!ready)("every pair of cases inside a MultiSend batch: same verdict"
   }
   expect(checked).toBe(all.length ** 2);
 }, 120_000);
+
+test.skipIf(!ready)("viemChainReader reads nonce, guard and schedule status from the real contracts", async () => {
+  const reader = viemChainReader(pub, A.safe);
+  expect(await reader.nonce()).toBe(0n);
+  expect(await reader.guard()).toBeNull();
+
+  // Point the Safe's guard slot at our guard (same effect as an executed setGuard).
+  await testClient.setStorageAt({ address: A.safe, index: GUARD_SLOT, value: pad(A.guard) });
+  expect(await reader.guard()).toBe(getAddress(A.guard));
+
+  const tx = parseSafeTx({ to: A.unknown, data: "0x", operation: 1, nonce: 0 });
+  expect(await reader.guardStatus(A.guard, tx)).toMatchObject({ willDelay: true, readyAt: 0n, vetoed: false });
+
+  const hash = await wallet.writeContract({ address: A.guard, abi: Guard.abi, functionName: "schedule", args: [tx.to, 0n, "0x", 1, 0n] });
+  await pub.waitForTransactionReceipt({ hash });
+  const s = await reader.guardStatus(A.guard, tx);
+  expect(s && s.readyAt - s.now).toBe(120n);
+
+  const low = parseSafeTx({ to: A.bob, value: 1, nonce: 0 });
+  expect(await reader.guardStatus(A.guard, low)).toMatchObject({ willDelay: false });
+});
 
 test.skipIf(!ready)("safeTxHash == Safe.getTransactionHash", async () => {
   const c = cases(A).find((x) => x.name === "MultiSend hiding changeThreshold")!;

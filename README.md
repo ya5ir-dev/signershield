@@ -62,6 +62,26 @@ The TypeScript rules (`backend/src/risk.ts`) mirror the guard. `backend/src/pari
 and checks that the real compiled guard gives the same HIGH/LOW verdict for every test case and every
 pair of cases inside a batch, and that our hash equals Safe's own `getTransactionHash`.
 
+## Telegram alerts
+
+Fill in the watcher part of `.env` (repo root), then:
+
+```powershell
+npm run watch -w backend
+```
+
+Every ~15s it asks the Safe Transaction Service for the Safe's pending transactions (from the current
+nonce) and sends one Telegram message per new transaction:
+
+- what it really does (decoded locally, including every call in a batch) and HIGH/LOW risk with reasons;
+- what the on-chain guard will do: delay it, already scheduled (minutes left), vetoed, or no guard attached;
+- a **hash check**: the safeTxHash computed independently, which the signer's hardware wallet must show.
+  If the service's own hash disagrees, the alert says HASH MISMATCH, do not sign.
+
+Service responses are treated as untrusted input and validated. A failed Telegram send is retried on the
+next poll. Already-alerted transactions are remembered in memory only, so a restart re-sends alerts for
+transactions that are still pending.
+
 ## What counts as high risk (v1)
 
 | Rule | Why |
@@ -80,7 +100,7 @@ Everything else is low risk and passes instantly.
 
 ```
 contracts/  Foundry: SignerShieldGuard.sol + tests (real Safe v1.4.1)
-backend/    decoder + risk engine (done), watcher + Telegram alerts (coming)
+backend/    decoder, risk engine, watcher + Telegram alerts
 web/        Next.js dashboard (coming)
 demo/       live attack replay on Anvil (TypeScript + viem)
 docs/       notes
