@@ -31,6 +31,22 @@ the tx is blocked, scheduled, vetoed and still blocked after the delay. The scri
 and exits non-zero if anything differs. (The same scenario also runs as a Foundry test:
 `forge test --match-contract BybitReplay -vv` in `contracts/`.)
 
+## Protect a Safe (deploy + attach)
+
+Fill in `contracts/.env` (see `.env.example`), then from `contracts/`:
+
+```powershell
+forge script script/DeployGuard.s.sol --rpc-url $env:SEPOLIA_RPC_URL --broadcast
+```
+
+- Deploys a guard bound to `SAFE_ADDRESS` with a fixed `GUARD_DELAY` (default 24h).
+- Allowlists `TRUSTED_DELEGATES` (e.g. Safe's MultiSendCallOnly for that network) **before** attaching,
+  because afterwards every guard change is high risk and has to wait out the delay.
+- With `OWNER_PKS` (enough owner test keys to meet the threshold) it signs and attaches immediately.
+  Without them it only deploys and prints the Safe transactions for the owners to submit, in order.
+- Refuses before spending gas if the Safe doesn't exist, already has a guard, the delay is outside
+  1s–30 days, or a key isn't an owner.
+
 ## What counts as high risk (v1)
 
 | Rule | Why |
