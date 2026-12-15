@@ -1,0 +1,13 @@
+{
+  "name": "@signershield/demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "replay": "tsx live-replay.ts",
+    "replay:fast": "tsx live-replay.ts --fast"
+  },
+  "dependencies": {
+    "tsx": "^4.23.16",
+    "viem": "^2.58.13"
+  }
+}

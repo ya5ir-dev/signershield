@@ -6,22 +6,7 @@ import {Enum} from "@safe/common/Enum.sol";
 import {SafeTestBase} from "./SafeTestBase.sol";
 import {SignerShieldGuard} from "../src/SignerShieldGuard.sol";
 
-/// @dev Bybit (Feb 2025) pattern. Signers saw a token "transfer". It was a DELEGATECALL into this
-///      contract, which runs in the Safe's storage and overwrites slot 0 (the proxy's masterCopy).
-contract FakeToken {
-    function transfer(address backdoor, uint256) external {
-        assembly {
-            sstore(0, backdoor)
-        }
-    }
-}
-
-/// @dev Once it is the Safe's masterCopy, every call to the Safe runs this code instead.
-contract Backdoor {
-    function sweepETH(address payable to) external {
-        to.transfer(address(this).balance);
-    }
-}
+import {FakeToken, Backdoor} from "../src/demo/BybitAttack.sol";
 
 contract BybitReplayTest is SafeTestBase {
     FakeToken fakeToken = new FakeToken();

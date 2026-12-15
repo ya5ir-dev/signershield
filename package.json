@@ -1,7 +1,7 @@
 {
   "name": "signershield",
   "private": true,
-  "workspaces": ["backend", "web"],
+  "workspaces": ["backend", "web", "demo"],
   "scripts": {
     "setup": "npm install && cd contracts && forge install && forge build",
     "test": "npm test -w backend && cd contracts && forge test",

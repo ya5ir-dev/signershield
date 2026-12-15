@@ -21,11 +21,15 @@ If `forge` is not found in PowerShell, add `%USERPROFILE%\.foundry\bin` to your 
 ## Attack replay
 
 ```powershell
-./demo/replay.ps1
+npm run replay -w demo        # live on a local Anvil chain, waits the real 2-minute delay
+npm run replay:fast -w demo   # same, but fast-forwards chain time
 ```
 
-Runs the Bybit pattern twice: a "token transfer" that is really a `delegatecall` overwriting the
-Safe's code. Without SignerShield the Safe is drained; with it the tx is blocked and vetoed.
+Starts Anvil, deploys a real Safe v1.4.1 twice, and runs the Bybit pattern: a "token transfer" that is
+really a `delegatecall` overwriting the Safe's code. Without SignerShield the Safe is drained; with it
+the tx is blocked, scheduled, vetoed and still blocked after the delay. The script checks every outcome
+and exits non-zero if anything differs. (The same scenario also runs as a Foundry test:
+`forge test --match-contract BybitReplay -vv` in `contracts/`.)
 
 ## What counts as high risk (v1)
 
@@ -47,7 +51,7 @@ Everything else is low risk and passes instantly.
 contracts/  Foundry: SignerShieldGuard.sol + tests (real Safe v1.4.1)
 backend/    decoder, risk engine, Telegram alerts (coming)
 web/        Next.js dashboard (coming)
-demo/       attack replay
+demo/       live attack replay on Anvil (TypeScript + viem)
 docs/       notes
 ```
 
