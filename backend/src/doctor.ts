@@ -1,7 +1,7 @@
 // Checks the Sepolia setup in ../.env against the real services, without printing any secret.
 // Also copies ../.env to ../contracts/.env (Foundry reads that one), so only the root file is edited.
 // Usage: npm run doctor -w backend
-import { copyFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Api } from "grammy";
 import { createPublicClient, formatEther, getAddress, http, isAddress, isHex, parseAbi, type Hex } from "viem";
@@ -24,8 +24,14 @@ const key = (k: string, raw: string) => {
 
 async function main() {
   const root = join(import.meta.dirname, "..", "..");
-  copyFileSync(join(root, ".env"), join(root, "contracts", ".env"));
-  console.log("Synced .env -> contracts/.env\n");
+  const [src, dst] = [join(root, ".env"), join(root, "contracts", ".env")];
+  // Never overwrite edits someone made directly in contracts/.env.
+  if (existsSync(dst) && statSync(dst).mtimeMs > statSync(src).mtimeMs && readFileSync(dst, "utf8") !== readFileSync(src, "utf8")) {
+    console.log("contracts/.env was edited after .env, so it was NOT overwritten. Move those values into .env, then delete contracts/.env.\n");
+  } else {
+    copyFileSync(src, dst);
+    console.log("Synced .env -> contracts/.env\n");
+  }
 
   console.log("Chain");
   const rpc = env("SEPOLIA_RPC_URL");
