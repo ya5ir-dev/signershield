@@ -6,12 +6,16 @@ high-risk ones (the kind behind the Bybit, WazirX and Drift losses) must be **sc
 
 > Test networks only. A buggy guard can lock a Safe — never attach this to a Safe holding real funds.
 
+![Routine requests go through with no added delay. High-risk ones are scheduled and wait, and one owner's veto blocks them](docs/flow.png)
+
+**Tested:** 26 Foundry tests against a real Safe v1.4.1, including fuzz tests, and 67 backend tests.
+
 ## Setup (Windows, PowerShell)
 
 Needs Node 20+, Git (with Git Bash) and [Foundry](https://getfoundry.sh).
 
 ```powershell
-git clone --recurse-submodules <this repo>; cd signershield
+git clone --recurse-submodules https://github.com/ya5ir-dev/signershield.git; cd signershield
 npm run setup     # npm install + forge install + forge build
 npm test          # backend tests + guard tests
 ```
