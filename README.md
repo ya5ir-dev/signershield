@@ -8,6 +8,12 @@ high-risk ones (the kind behind the Bybit, WazirX and Drift losses) must be **sc
 
 ![Routine requests go through with no added delay. High-risk ones are scheduled and wait, and one owner's veto blocks them](docs/flow.png)
 
+**Contents:** [Setup](#setup-windows-powershell) · [Attack replay](#attack-replay) · [Protect a Safe](#protect-a-safe-deploy--attach) · [Decode a transaction](#decode-a-transaction-independently) · [Telegram alerts](#telegram-alerts) · [Dashboard](#dashboard) · [High-risk rules](#what-counts-as-high-risk-v1) · [Layout](#layout) · [Known limits](#known-limits)
+
+![The SignerShield dashboard: a protected Safe, a queue with one vetoed, one counting down and one ready transaction, and which contracts the Safe can pause](docs/dashboard.png)
+
+*The dashboard running this repo's local demo. Every address and balance in the pictures is test data.*
+
 **Tested:** 26 Foundry tests against a real Safe v1.4.1, including fuzz tests, and 67 backend tests.
 
 ## Setup (Windows, PowerShell)
@@ -32,7 +38,25 @@ npm run replay:fast -w demo   # same, but fast-forwards chain time
 Starts Anvil, deploys a real Safe v1.4.1 twice, and runs the Bybit pattern: a "token transfer" that is
 really a `delegatecall` overwriting the Safe's code. Without SignerShield the Safe is drained; with it
 the tx is blocked, scheduled, vetoed and still blocked after the delay. The script checks every outcome
-and exits non-zero if anything differs. (The same scenario also runs as a Foundry test:
+and exits non-zero if anything differs. A real run of the fast version, shortened:
+
+```text
+=== A: Safe WITHOUT SignerShield ===
+Safe holds 10 ETH
+2 of 3 owners sign what their screen shows as transfer(...) — really a DELEGATECALL
+Attacker calls sweepETH -> Safe now holds 0 ETH  ❌ DRAINED
+
+=== B: Safe WITH SignerShield ===
+Safe holds 10 ETH, delay 120s
+1. Signed and submitted right away -> BLOCKED (NotScheduled)
+2. A tricked owner schedules it -> 120s delay starts
+3. Submitted during the delay -> BLOCKED (StillDelayed)
+4. One honest owner vetoes it
+5. Submitted after the delay -> BLOCKED (TxVetoed)
+Safe still holds 10 ETH  ✅ SAFE
+```
+
+(The same scenario also runs as a Foundry test:
 `forge test --match-contract BybitReplay -vv` in `contracts/`.)
 
 ## Protect a Safe (deploy + attach)
@@ -104,6 +128,10 @@ Click **Use Anvil test owners** to act as the Safe's owners (local chain only), 
 - **Transaction page**: the independent decode, every batch item, reasons, and the safeTxHash to compare.
 - **Pause readiness**: for each contract in `WATCHED_CONTRACTS`, whether this Safe can actually pause it
   (has `paused()`, owner not renounced, Safe is owner or holds `PAUSER_ROLE`).
+
+The transaction page shows what a request really does, and the hash your hardware wallet must show before you sign:
+
+![A transaction page: a DELEGATECALL marked high risk, with a countdown, the decoded function and arguments, and the hash to compare with a hardware wallet](docs/transaction.png)
 
 For Sepolia, follow [demo/RUNBOOK.md](demo/RUNBOOK.md).
 
